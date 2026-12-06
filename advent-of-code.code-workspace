@@ -30,6 +30,10 @@
     {
       "name": "-- 2025",
       "path": "2025",
+    },
+    {
+      "name": "-- 2026",
+      "path": "2026",
     }
   ],
   "settings": {
@@ -41,6 +45,7 @@
       "2023/": true,
       "2024/": true,
       "2025/": true,
+      "2026/": true,
     },
     "files.trimFinalNewlines": true,
     "files.insertFinalNewline": true,
