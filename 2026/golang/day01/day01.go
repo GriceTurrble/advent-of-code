@@ -14,18 +14,24 @@ type lineCount struct {
 	line  string
 	count int
 }
+type Selection int
 
-func main() {
-	fmt.Println("--- AoC 2026 DAY 1 ---")
+const (
+	Top Selection = iota
+	Bottom
+)
+
+func getInput() []string {
 	// Read file into `data` strings
 	data, err := os.ReadFile("input.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
+	// Return trimmed and split lines
+	return strings.Split(strings.TrimSpace(string(data)), "\n")
+}
 
-	// Trim and split lines into array of strings
-	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-
+func getEntries(lines []string) []lineCount {
 	// Gather counts for each unique line
 	counts := make(map[string]int)
 	for _, line := range lines {
@@ -37,7 +43,10 @@ func main() {
 	for line, count := range counts {
 		entries = append(entries, lineCount{line: line, count: count})
 	}
+	return entries
+}
 
+func sortEntries(entries []lineCount) {
 	// Sort those counts descending
 	slices.SortFunc(entries, func(a, b lineCount) int {
 		if a.count != b.count {
@@ -45,42 +54,39 @@ func main() {
 		}
 		return cmp.Compare(a.line, b.line) // tiebreaker
 	})
+}
+
+func getNProduct(entries []lineCount, n int, sel Selection) (product int) {
+	var picked []lineCount
+	switch sel {
+	case Top:
+		picked = entries[:n]
+	case Bottom:
+		picked = entries[len(entries)-n:]
+	}
+
+	product = 1
+	for _, e := range picked {
+		num, err := strconv.Atoi(e.line)
+		if err != nil {
+			log.Fatal(err)
+		}
+		product *= num
+	}
+	return
+}
+
+func main() {
+	fmt.Println("--- AoC 2026 DAY 1 ---")
+	lines := getInput()
+	entries := getEntries(lines)
+	sortEntries(entries)
 
 	// Get our top-3 values
-	fmt.Println("MOST COMMON:")
-	n := 3
-	if len(entries) < n {
-		n = len(entries)
-	}
-	top := entries[:n]
-	for _, e := range top {
-		fmt.Printf("%s: %d\n", e.line, e.count)
-	}
+	n := min(len(entries), 3)
+	topProduct := getNProduct(entries, n, Top)
+	bottomProduct := getNProduct(entries, n, Bottom)
 
-	// Get the product of those top 3
-	product := 1
-	for _, e := range top {
-		num, err := strconv.Atoi(e.line)
-		if err != nil {
-			log.Fatal(err)
-		}
-		product *= num
-	}
-	fmt.Printf("-> Product: %d\n", product)
-
-	// Part 2: same problem: 3 least-common items
-	fmt.Println("\nLEAST COMMON:")
-	bottom := entries[len(entries)-n:]
-	for _, e := range bottom {
-		fmt.Printf("%s: %d\n", e.line, e.count)
-	}
-	product = 1
-	for _, e := range bottom {
-		num, err := strconv.Atoi(e.line)
-		if err != nil {
-			log.Fatal(err)
-		}
-		product *= num
-	}
-	fmt.Printf("-> Product: %d\n", product)
+	fmt.Printf("MOST COMMONS: %d\n", topProduct)
+	fmt.Printf("LEAST COMMONS: %d\n", bottomProduct)
 }
