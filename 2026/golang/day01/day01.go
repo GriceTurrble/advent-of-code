@@ -14,6 +14,7 @@ type lineCount struct {
 	line  string
 	count int
 }
+
 type Selection int
 
 const (
